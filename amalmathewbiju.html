@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amal Mathew Biju — Full Stack Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --cream: #F4EFE6;
+  --ink:   #18140F;
+  --rust:  #C84B2F;
+  --gold:  #D4A040;
+  --sage:  #6A8F76;
+  --mist:  #A9BAC2;
+  --paper: #FDFAF4;
+  --warm:  #E8DFC8;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--cream);
+  font-family: 'Space Mono', monospace;
+  cursor: crosshair;
+}
+
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ── WATERMARK ── */
+#section-label {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(5rem, 16vw, 13rem);
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  white-space: nowrap;
+  user-select: none;
+}
+@keyframes labelFlash {
+  0%   { opacity: 0; }
+  8%   { opacity: 0.07; }
+  65%  { opacity: 0.07; }
+  100% { opacity: 0; }
+}
+#section-label.flash { animation: labelFlash 1.5s ease forwards; }
+
+/* ── HINT ── */
+#hint {
+  position: fixed;
+  bottom: 16px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.57rem;
+  color: var(--ink);
+  opacity: 0.28;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  z-index: 5000;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ── ALL PHYSICS ELEMENTS ── */
+.phys-el {
+  position: absolute;
+  top: 0; left: 0;
+  user-select: none;
+  -webkit-user-drag: none;
+  cursor: grab;
+  z-index: 10;
+  will-change: transform;
+  visibility: hidden;
+}
+.phys-el:active { cursor: grabbing; }
+
+/* ── NAVBAR ── */
+.el-navbar {
+  background: var(--ink);
+  border: 3px solid var(--gold);
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  padding: 11px 22px;
+  box-shadow: 5px 5px 0 var(--gold);
+  white-space: nowrap;
+}
+.el-navbar .nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.45rem;
+  letter-spacing: 0.1em;
+  color: var(--cream);
+  pointer-events: none;
+}
+.el-navbar .nav-logo span { color: var(--gold); }
+.el-navbar nav { display: flex; gap: 3px; }
+.el-navbar nav button {
+  background: transparent;
+  border: 1.5px solid transparent;
+  color: var(--mist);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 5px 11px;
+  cursor: pointer;
+  transition: all 0.18s;
+  border-radius: 2px;
+  position: relative;
+  z-index: 300;
+}
+.el-navbar nav button:hover,
+.el-navbar nav button.active { border-color: var(--gold); color: var(--gold); }
+
+/* ── BIG NAME ── */
+.el-name {
+  background: var(--ink);
+  color: var(--cream);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.2rem, 5.5vw, 5rem);
+  letter-spacing: 0.05em;
+  padding: 0.25em 0.6em;
+  line-height: 1;
+  border: 3px solid var(--ink);
+}
+.el-name span { color: var(--gold); }
+
+/* ── ITALIC PILL ── */
+.el-title {
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  font-size: clamp(0.95rem, 2vw, 1.55rem);
+  color: var(--ink);
+  background: var(--gold);
+  padding: 0.45em 1.1em;
+  border: 3px solid var(--ink);
+  white-space: nowrap;
+}
+
+/* ── TEXT CARD ── */
+.el-tagline {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  padding: 0.75em 1.1em;
+  font-size: clamp(0.62rem, 1.2vw, 0.8rem);
+  color: #555;
+  max-width: 250px;
+  line-height: 1.75;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+/* ── BUTTONS ── */
+.el-btn {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(0.95rem, 1.9vw, 1.45rem);
+  letter-spacing: 0.12em;
+  padding: 0.5em 1.4em;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  white-space: nowrap;
+}
+.el-btn.primary   { background: var(--rust); color: var(--cream); }
+.el-btn.secondary { background: transparent; color: var(--ink); }
+
+/* ── SECTION HEADING ── */
+.el-section-head {
+  background: var(--rust);
+  color: var(--cream);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(1.6rem, 3.5vw, 3rem);
+  letter-spacing: 0.08em;
+  padding: 0.3em 0.8em;
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+  white-space: nowrap;
+}
+
+/* ── EXPERIENCE CARD ── */
+.el-exp {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  padding: 1em 1.15em;
+  box-shadow: 6px 6px 0 var(--ink);
+  width: clamp(190px, 25vw, 275px);
+}
+.el-exp .exp-year { font-family:'Bebas Neue',sans-serif; font-size:2rem; color:var(--mist); line-height:1; }
+.el-exp .exp-role { font-family:'Bebas Neue',sans-serif; font-size:1rem; letter-spacing:.05em; color:var(--ink); margin:.1em 0; }
+.el-exp .exp-company { color:var(--rust); font-size:.58rem; text-transform:uppercase; letter-spacing:.14em; font-weight:700; margin-bottom:.4em; }
+.el-exp p { font-size:.6rem; line-height:1.6; color:#666; }
+
+/* ── PROJECT CARD ── */
+.el-proj {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  width: clamp(175px, 22vw, 250px);
+  overflow: hidden;
+}
+.el-proj .proj-thumb {
+  width:100%; height:75px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Bebas Neue',sans-serif; font-size:2rem; letter-spacing:.05em;
+  border-bottom:3px solid var(--ink);
+}
+.el-proj .proj-body { padding:.75em .9em; }
+.el-proj .proj-name { font-family:'Bebas Neue',sans-serif; font-size:1rem; letter-spacing:.05em; color:var(--ink); margin-bottom:.18em; }
+.el-proj p { font-size:.58rem; line-height:1.6; color:#666; margin-bottom:.5em; }
+.el-proj .tags { display:flex; flex-wrap:wrap; gap:3px; }
+.el-proj .tag { font-size:.5rem; text-transform:uppercase; letter-spacing:.08em; background:var(--warm); border:1px solid var(--ink); padding:2px 5px; color:var(--ink); }
+
+/* ── SKILL PILL ── */
+.el-skill {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(.8rem, 1.5vw, 1.1rem);
+  letter-spacing: .1em;
+  padding: .42em .9em;
+  border: 3px solid var(--ink);
+  white-space: nowrap;
+}
+.el-skill.dk { background:var(--ink);  color:var(--cream); }
+.el-skill.lt { background:var(--warm); color:var(--ink);   }
+.el-skill.ac { background:var(--rust); color:var(--cream); }
+.el-skill.sg { background:var(--sage); color:white;        }
+
+/* ── CONTACT CARD ── */
+.el-contact {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  padding: .85em 1.1em;
+  box-shadow: 6px 6px 0 var(--ink);
+  min-width: 175px;
+}
+.el-contact .c-label { font-size:.56rem; text-transform:uppercase; letter-spacing:.14em; color:var(--rust); font-weight:700; margin-bottom:.28em; }
+.el-contact .c-val { font-family:'Bebas Neue',sans-serif; font-size:.9rem; letter-spacing:.05em; color:var(--ink); }
+
+/* ── CIRCLES ── */
+.el-circle {
+  border-radius:50%;
+  border:3px solid var(--ink);
+  display:flex; align-items:center; justify-content:center;
+  flex-direction:column; text-align:center;
+  font-family:'Bebas Neue',sans-serif; letter-spacing:.05em; line-height:1.2;
+}
+.el-circle.c1 { width:clamp(82px,10vw,118px); height:clamp(82px,10vw,118px); background:var(--sage); color:white; font-size:clamp(.65rem,1.3vw,.9rem); }
+.el-circle.c2 { width:clamp(72px,9vw,105px);  height:clamp(72px,9vw,105px);  background:var(--rust); color:white; font-size:clamp(.6rem,1.2vw,.85rem); }
+.el-circle.c3 { width:clamp(77px,9.5vw,110px);height:clamp(77px,9.5vw,110px);background:var(--gold); color:var(--ink); font-size:clamp(.6rem,1.2vw,.85rem); }
+
+/* ── STICKER ── */
+.el-sticker {
+  border:3px solid var(--ink);
+  padding:.48em .9em;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(.75rem,1.4vw,1rem);
+  letter-spacing:.1em; white-space:nowrap;
+}
+.el-sticker.gold { background:var(--gold); color:var(--ink); }
+.el-sticker.dark { background:var(--ink);  color:var(--cream); }
+
+/* ── AVAILABLE ── */
+.el-avail {
+  background:#E8F5E9; border:3px solid #2E7D32;
+  padding:.52em .95em;
+  font-family:'Space Mono',monospace; font-size:.62rem; font-weight:700;
+  color:#2E7D32; letter-spacing:.05em; white-space:nowrap;
+}
+.el-avail::before { content:'● '; }
+</style>
+</head>
+<body>
+
+<div id="section-label"></div>
+<p id="hint">DRAG &amp; THROW · SPACEBAR = BLAST ALL · CLICK NAV TO RAIN MORE SECTIONS</p>
+
+<!-- ═══════════ HERO ═══════════ -->
+<div class="phys-el el-navbar" data-section="hero">
+  <div class="nav-logo">AMB<span>.</span></div>
+  <nav>
+    <button onclick="loadSection('hero')" data-s="hero">Home</button>
+    <button onclick="loadSection('experience')" data-s="experience">Experience</button>
+    <button onclick="loadSection('projects')" data-s="projects">Projects</button>
+    <button onclick="loadSection('skills')" data-s="skills">Skills</button>
+    <button onclick="loadSection('contact')" data-s="contact">Contact</button>
+  </nav>
+</div>
+
+<div class="phys-el el-name" data-section="hero">AMAL <span>MATHEW</span> BIJU</div>
+<div class="phys-el el-title" data-section="hero">Full Stack Developer</div>
+<div class="phys-el el-tagline" data-section="hero">Building things for the web — from pixel-perfect interfaces to scalable backends. I turn ideas into real working products.</div>
+<div class="phys-el el-btn primary" data-section="hero">View My Work →</div>
+<div class="phys-el el-btn secondary" data-section="hero">Download CV</div>
+<div class="phys-el el-avail" data-section="hero">Available for work</div>
+<div class="phys-el el-circle c1" data-section="hero"><span>2+</span><span>Years</span><span>Exp</span></div>
+<div class="phys-el el-circle c2" data-section="hero"><span>10+</span><span>Projects</span></div>
+<div class="phys-el el-circle c3" data-section="hero"><span>Full</span><span>Stack</span></div>
+<div class="phys-el el-sticker gold" data-section="hero">✦ Code. Create. Ship.</div>
+<div class="phys-el el-sticker dark" data-section="hero">✦ amal@dev.io</div>
+
+<!-- ═══════════ EXPERIENCE ═══════════ -->
+<div class="phys-el el-section-head" data-section="experience">— Experience —</div>
+
+<div class="phys-el el-exp" data-section="experience">
+  <div class="exp-year">2024</div>
+  <div class="exp-role">Full Stack Developer</div>
+  <div class="exp-company">Inmakes Learning Hub</div>
+  <p>Built scalable web apps with React & Node.js. Led frontend architecture and REST API design for 3 major product launches.</p>
+</div>
+
+<div class="phys-el el-exp" data-section="experience">
+  <div class="exp-year">2024</div>
+  <div class="exp-role">React Developer</div>
+  <div class="exp-company">Edunet Foundation</div>
+  <p>Crafted responsive interfaces for 10+ client projects. Introduced component-driven React design, cutting dev time by 40%.</p>
+</div>
+
+<div class="phys-el el-exp" data-section="experience">
+  <div class="exp-year">2025</div>
+  <div class="exp-role">Python Developer</div>
+  <div class="exp-company">Freelance</div>
+  <p>Delivered custom websites & web apps for small businesses. Full stack from HTML/CSS to PHP/MySQL backends.</p>
+</div>
+
+<div class="phys-el el-circle c1" data-section="experience"><span>10+</span><span>Clients</span></div>
+<div class="phys-el el-circle c2" data-section="experience"><span>40%</span><span>Faster</span></div>
+<div class="phys-el el-sticker gold" data-section="experience">✦ 3+ Years in the Field</div>
+<div class="phys-el el-sticker dark" data-section="experience">✦ Always Shipping</div>
+
+<!-- ═══════════ PROJECTS ═══════════ -->
+<div class="phys-el el-section-head" data-section="projects">— Projects —</div>
+
+<div class="phys-el el-proj" data-section="projects">
+  <div class="proj-thumb" style="background:#1A1614;color:#D4A040;">SHOP</div>
+  <div class="proj-body">
+    <div class="proj-name">ShopFlow — E-Commerce</div>
+    <p>Full store with cart, Stripe payments & admin dashboard.</p>
+    <div class="tags"><span class="tag">React</span><span class="tag">Node</span><span class="tag">MongoDB</span><span class="tag">Stripe</span></div>
+  </div>
+</div>
+
+<div class="phys-el el-proj" data-section="projects">
+  <div class="proj-thumb" style="background:#6A8F76;color:white;">TASK</div>
+  <div class="proj-body">
+    <div class="proj-name">TaskBoard — Project Manager</div>
+    <p>Real-time Kanban with drag & drop and role-based access.</p>
+    <div class="tags"><span class="tag">Next.js</span><span class="tag">Socket.io</span><span class="tag">PostgreSQL</span></div>
+  </div>
+</div>
+
+<div class="phys-el el-proj" data-section="projects">
+  <div class="proj-thumb" style="background:#C84B2F;color:#F4EFE6;">BLOG</div>
+  <div class="proj-body">
+    <div class="proj-name">WriteSpace — CMS & Blog</div>
+    <p>Headless CMS with markdown editor, SEO tools & static frontend.</p>
+    <div class="tags"><span class="tag">Next.js</span><span class="tag">Sanity</span><span class="tag">Tailwind</span></div>
+  </div>
+</div>
+
+<div class="phys-el el-proj" data-section="projects">
+  <div class="proj-thumb" style="background:#A9BAC2;color:#18140F;">CHAT</div>
+  <div class="proj-body">
+    <div class="proj-name">PingMe — Chat App</div>
+    <p>E2E encrypted real-time messaging with rooms & media sharing.</p>
+    <div class="tags"><span class="tag">React</span><span class="tag">Firebase</span><span class="tag">WebRTC</span></div>
+  </div>
+</div>
+
+<div class="phys-el el-proj" data-section="projects">
+  <div class="proj-thumb" style="background:#D4A040;color:#18140F;">DASH</div>
+  <div class="proj-body">
+    <div class="proj-name">Analytics Dashboard</div>
+    <p>Data viz platform with customizable charts & multi-source API.</p>
+    <div class="tags"><span class="tag">Vue</span><span class="tag">D3.js</span><span class="tag">Express</span></div>
+  </div>
+</div>
+
+<div class="phys-el el-sticker gold" data-section="projects">✦ All Projects Shipped</div>
+<div class="phys-el el-circle c3" data-section="projects"><span>5</span><span>Live</span><span>Apps</span></div>
+
+<!-- ═══════════ SKILLS ═══════════ -->
+<div class="phys-el el-section-head" data-section="skills">— Skills —</div>
+<div class="phys-el el-skill dk" data-section="skills">React.js</div>
+<div class="phys-el el-skill lt" data-section="skills">Next.js</div>
+<div class="phys-el el-skill ac" data-section="skills">TypeScript</div>
+<div class="phys-el el-skill sg" data-section="skills">Vue.js</div>
+<div class="phys-el el-skill lt" data-section="skills">HTML / CSS</div>
+<div class="phys-el el-skill dk" data-section="skills">Tailwind CSS</div>
+<div class="phys-el el-skill ac" data-section="skills">Node.js</div>
+<div class="phys-el el-skill sg" data-section="skills">Express.js</div>
+<div class="phys-el el-skill lt" data-section="skills">REST APIs</div>
+<div class="phys-el el-skill dk" data-section="skills">GraphQL</div>
+<div class="phys-el el-skill lt" data-section="skills">MongoDB</div>
+<div class="phys-el el-skill ac" data-section="skills">PostgreSQL</div>
+<div class="phys-el el-skill sg" data-section="skills">Firebase</div>
+<div class="phys-el el-skill dk" data-section="skills">Redis</div>
+<div class="phys-el el-skill lt" data-section="skills">Git / GitHub</div>
+<div class="phys-el el-skill ac" data-section="skills">Docker</div>
+<div class="phys-el el-skill dk" data-section="skills">AWS / Vercel</div>
+<div class="phys-el el-skill sg" data-section="skills">Figma</div>
+<div class="phys-el el-circle c1" data-section="skills"><span>18+</span><span>Skills</span></div>
+<div class="phys-el el-sticker gold" data-section="skills">✦ Always Learning</div>
+
+<!-- ═══════════ CONTACT ═══════════ -->
+<div class="phys-el el-section-head" data-section="contact">— Contact —</div>
+<div class="phys-el el-name" data-section="contact">LET'S TALK</div>
+<div class="phys-el el-title" data-section="contact">Open to opportunities</div>
+
+<div class="phys-el el-contact" data-section="contact">
+  <div class="c-label">Email</div>
+  <div class="c-val">amal@example.com</div>
+</div>
+<div class="phys-el el-contact" data-section="contact">
+  <div class="c-label">GitHub</div>
+  <div class="c-val">github.com/amal-mb</div>
+</div>
+<div class="phys-el el-contact" data-section="contact">
+  <div class="c-label">LinkedIn</div>
+  <div class="c-val">linkedin.com/in/amalmb</div>
+</div>
+<div class="phys-el el-contact" data-section="contact">
+  <div class="c-label">Location</div>
+  <div class="c-val">Kerala, India 🇮🇳</div>
+</div>
+
+<div class="phys-el el-tagline" data-section="contact">Got a project in mind? I'd love to hear about it. Let's build something great together.</div>
+<div class="phys-el el-btn primary" data-section="contact">Send a Message →</div>
+<div class="phys-el el-avail" data-section="contact">Available for freelance & full-time</div>
+<div class="phys-el el-circle c1" data-section="contact"><span>Let's</span><span>Connect</span></div>
+<div class="phys-el el-sticker gold" data-section="contact">✦ Based in Kerala</div>
+<div class="phys-el el-sticker dark" data-section="contact">✦ Reply within 24hrs</div>
+
+<script>
+const { Engine, Runner, Bodies, Body, World, Events, Mouse, MouseConstraint } = Matter;
+
+const vw = () => window.innerWidth;
+const vh = () => window.innerHeight;
+
+let engine, runner;
+let allBodies = [];                  // accumulates forever, never cleared
+const droppedSections = new Set();   // prevents duplicate drops
+
+// ── INIT ─────────────────────────────────────────────
+function initEngine() {
+  engine = Engine.create({ gravity: { x: 0, y: 1.9 } });
+  runner = Runner.create();
+
+  const floor = Bodies.rectangle(vw()/2,    vh()+50,  vw()+400, 100, { isStatic:true });
+  const wallL = Bodies.rectangle(-50,        vh()/2,   100, vh()*6,   { isStatic:true });
+  const wallR = Bodies.rectangle(vw()+50,   vh()/2,   100, vh()*6,   { isStatic:true });
+  World.add(engine.world, [floor, wallL, wallR]);
+  window._walls = { floor, wallL, wallR };
+
+  // Mouse drag
+  const mouse = Mouse.create(document.body);
+  mouse.pixelRatio = window.devicePixelRatio || 1;
+  const mc = MouseConstraint.create(engine, {
+    mouse,
+    constraint: { stiffness: 0.22, angularStiffness: 0.06, render:{ visible:false } }
+  });
+  World.add(engine.world, mc);
+  Events.on(mc, 'startdrag', () => document.body.style.cursor = 'grabbing');
+  Events.on(mc, 'enddrag',   () => document.body.style.cursor = 'crosshair');
+
+  // Sync DOM → physics each frame
+  Events.on(engine, 'afterUpdate', () => {
+    allBodies.forEach(({ el, body, w, h }) => {
+      const { x, y } = body.position;
+      el.style.transform =
+        `translate(${(x-w/2).toFixed(1)}px,${(y-h/2).toFixed(1)}px) rotate(${body.angle.toFixed(4)}rad)`;
+    });
+  });
+
+  Runner.run(runner, engine);
+}
+
+// ── SPAWN ONE DOM ELEMENT INTO PHYSICS ───────────────
+function spawnEl(el, index) {
+  // Show off-screen to get real computed size
+  el.style.visibility = 'visible';
+  el.style.transform  = 'translate(-9999px,-9999px)';
+
+  // rAF so layout is computed
+  requestAnimationFrame(() => {
+    const rect = el.getBoundingClientRect();
+    const w = Math.max(rect.width  || 0, 40);
+    const h = Math.max(rect.height || 0, 30);
+
+    const cols   = Math.max(2, Math.min(6, Math.floor(vw() / 185)));
+    const col    = index % cols;
+    const row    = Math.floor(index / cols);
+    const colW   = vw() / cols;
+    const startX = colW * col + colW * 0.5 + (Math.random() - 0.5) * colW * 0.35;
+    // Each row spawns higher up so elements cascade, not clump
+    const startY = -(h + 15) - row * (h + 18) - Math.random() * 18;
+
+    const isCircle = el.classList.contains('el-circle');
+    let body;
+
+    if (isCircle) {
+      body = Bodies.circle(startX, startY, Math.min(w, h) / 2, {
+        restitution: 0.56, friction: 0.38, frictionAir: 0.007, density: 0.003
+      });
+    } else {
+      body = Bodies.rectangle(startX, startY, w, h, {
+        restitution: 0.36, friction: 0.5, frictionAir: 0.01, density: 0.003,
+        chamfer: { radius: 3 }
+      });
+    }
+
+    Body.setAngle(body, (Math.random() - 0.5) * 0.28);
+    Body.setVelocity(body, { x: (Math.random() - 0.5) * 2.2, y: 0.4 });
+
+    World.add(engine.world, body);
+    allBodies.push({ el, body, w, h });
+  });
+}
+
+// ── DROP A SECTION (only ever once per section) ───────
+function loadSection(name) {
+  // Update ALL navbar button active states (there's only one navbar but future-proofed)
+  document.querySelectorAll('.el-navbar nav button').forEach(b => {
+    b.classList.toggle('active', b.dataset.s === name);
+  });
+
+  // Animate watermark label
+  const lbl = document.getElementById('section-label');
+  lbl.textContent = name.toUpperCase();
+  lbl.classList.remove('flash');
+  void lbl.offsetWidth;   // force reflow to restart animation
+  lbl.classList.add('flash');
+
+  // Guard: only drop each section once. Old elements stay exactly where they landed.
+  if (droppedSections.has(name)) return;
+  droppedSections.add(name);
+
+  const els = [...document.querySelectorAll(`.phys-el[data-section="${name}"]`)];
+  els.forEach((el, i) => spawnEl(el, i));
+}
+
+// ── SPACEBAR — blast everything upward ───────────────
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space') return;
+  e.preventDefault();
+  allBodies.forEach(({ body }) => {
+    Body.applyForce(body, body.position, {
+      x: (Math.random() - 0.5) * 0.15,
+      y: -(Math.random() * 0.13 + 0.07)
+    });
+    Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.7);
+  });
+});
+
+// ── DOUBLE-CLICK — gentle nudge ───────────────────────
+document.addEventListener('dblclick', e => {
+  if (e.target.closest('.phys-el')) return;
+  allBodies.forEach(({ body }) => {
+    Body.applyForce(body, body.position, {
+      x: (Math.random() - 0.5) * 0.04,
+      y: -(Math.random() * 0.035 + 0.015)
+    });
+  });
+});
+
+// ── RESIZE ────────────────────────────────────────────
+window.addEventListener('resize', () => {
+  const { floor, wallL, wallR } = window._walls;
+  Body.setPosition(floor, { x: vw()/2,   y: vh()+50 });
+  Body.setPosition(wallL, { x: -50,       y: vh()/2  });
+  Body.setPosition(wallR, { x: vw()+50,   y: vh()/2  });
+});
+
+// ── START ─────────────────────────────────────────────
+window.addEventListener('load', () => {
+  initEngine();
+  setTimeout(() => loadSection('hero'), 150);
+});
+</script>
+</body>
+</html>
